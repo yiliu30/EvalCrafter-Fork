@@ -62,7 +62,7 @@ if __name__ == "__main__":
     ### Load DOVER
     evaluator = DOVER(**opt["model"]["args"]).to(args.device)
     evaluator.load_state_dict(
-        torch.load(opt["test_load_path"], map_location=args.device)
+        torch.load(opt["test_load_path"], map_location=args.device, weights_only=False)
     )
 
     video_paths = []

@@ -488,7 +488,7 @@ class ConvNeXtV23D(nn.Module):
     
     def inflate_weights(self, pretrained_path):
         t_state_dict = self.state_dict()
-        s_state_dict = torch.load(pretrained_path)["model"]
+        s_state_dict = torch.load(pretrained_path, weights_only=False)["model"]
         from collections import OrderedDict
         for key in t_state_dict.keys():
             if key not in s_state_dict:
@@ -617,7 +617,7 @@ def convnext_tiny(pretrained=False, in_22k=False, **kwargs):
     model = ConvNeXt(depths=[3, 3, 9, 3], dims=[96, 192, 384, 768], **kwargs)
     if pretrained:
         local_path = model_urls['convnext_tiny_22k'] if in_22k else model_urls['convnext_tiny_1k']
-        checkpoint = torch.load(local_path, map_location="cpu")
+        checkpoint = torch.load(local_path, map_location="cpu", weights_only=False)
         model.load_state_dict(checkpoint["model"])
     return model
 
@@ -625,7 +625,7 @@ def convnext_small(pretrained=False, in_22k=False, **kwargs):
     model = ConvNeXt(depths=[3, 3, 27, 3], dims=[96, 192, 384, 768], **kwargs)
     if pretrained:
         local_path = model_urls['convnext_small_22k'] if in_22k else model_urls['convnext_small_1k']
-        checkpoint = torch.load(local_path, map_location="cpu")
+        checkpoint = torch.load(local_path, map_location="cpu", weights_only=False)
         model.load_state_dict(checkpoint["model"])
     return model
 
@@ -633,7 +633,7 @@ def convnext_base(pretrained=False, in_22k=False, **kwargs):
     model = ConvNeXt(depths=[3, 3, 27, 3], dims=[128, 256, 512, 1024], **kwargs)
     if pretrained:
         local_path = model_urls['convnext_base_22k'] if in_22k else model_urls['convnext_base_1k']
-        checkpoint = torch.load(local_path, map_location="cpu")
+        checkpoint = torch.load(local_path, map_location="cpu", weights_only=False)
         model.load_state_dict(checkpoint["model"])
     return model
 
@@ -641,7 +641,7 @@ def convnext_large(pretrained=False, in_22k=False, **kwargs):
     model = ConvNeXt(depths=[3, 3, 27, 3], dims=[192, 384, 768, 1536], **kwargs)
     if pretrained:
         local_path = model_urls['convnext_large_22k'] if in_22k else model_urls['convnext_large_1k']
-        checkpoint = torch.load(local_path, map_location="cpu")
+        checkpoint = torch.load(local_path, map_location="cpu", weights_only=False)
         model.load_state_dict(checkpoint["model"])
     return model
 
@@ -650,7 +650,7 @@ def convnext_xlarge(pretrained=False, in_22k=False, **kwargs):
     if pretrained:
         assert in_22k, "only ImageNet-22K pre-trained ConvNeXt-XL is available; please set in_22k=True"
         local_path = model_urls['convnext_xlarge_22k']
-        checkpoint = torch.load(local_path, map_location="cpu")
+        checkpoint = torch.load(local_path, map_location="cpu", weights_only=False)
         model.load_state_dict(checkpoint["model"])
     return model
 
@@ -659,7 +659,7 @@ def convnext_3d_tiny(pretrained=False, in_22k=False, **kwargs):
     model = ConvNeXt3D(depths=[3, 3, 9, 3], dims=[96, 192, 384, 768], **kwargs)
     if pretrained:
         local_path = model_urls['convnext_tiny_22k'] if in_22k else model_urls['convnext_tiny_1k']
-        checkpoint = torch.load(local_path, map_location="cpu")
+        checkpoint = torch.load(local_path, map_location="cpu", weights_only=False)
         model.inflate_weights(checkpoint["model"])
     return model
 
@@ -667,7 +667,7 @@ def convnext_3d_small(pretrained=False, in_22k=False, **kwargs):
     model = ConvNeXt3D(depths=[3, 3, 27, 3], dims=[96, 192, 384, 768], **kwargs)
     if pretrained:
         local_path = model_urls['convnext_small_22k'] if in_22k else model_urls['convnext_small_1k']
-        checkpoint = torch.load(local_path, map_location="cpu")
+        checkpoint = torch.load(local_path, map_location="cpu", weights_only=False)
         model.inflate_weights(checkpoint["model"])
     return model
 

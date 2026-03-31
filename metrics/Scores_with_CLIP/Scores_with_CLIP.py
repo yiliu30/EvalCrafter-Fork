@@ -19,6 +19,16 @@ import ipdb
 from pycocoevalcap.cider.cider import Cider
 from pycocoevalcap.bleu.bleu import Bleu
 
+def _to_tensor(output):
+    """Extract tensor from model output (handles transformers 5.x BaseModelOutput)."""
+    if isinstance(output, torch.Tensor):
+        return output
+    if hasattr(output, 'pooler_output') and output.pooler_output is not None:
+        return output.pooler_output
+    if hasattr(output, 'last_hidden_state'):
+        return output.last_hidden_state[:, 0]
+    return output
+
 def calculate_clip_score(video_path, text, model, tokenizer):
     # Load the video
     cap = cv2.VideoCapture(video_path)
@@ -44,7 +54,7 @@ def calculate_clip_score(video_path, text, model, tokenizer):
     with torch.no_grad():
         for frame in tensor_frames:
             frame_input = frame.unsqueeze(0).to(device)  # Add batch dimension and move the frame to the device
-            frame_features = model.get_image_features(frame_input)
+            frame_features = _to_tensor(model.get_image_features(frame_input))
             concatenated_features = torch.cat((concatenated_features, frame_features), dim=0)
 
     # Tokenize the text
@@ -55,7 +65,7 @@ def calculate_clip_score(video_path, text, model, tokenizer):
 
     # Generate text embeddings
     with torch.no_grad():
-        text_features = model.get_text_features(text_input)
+        text_features = _to_tensor(model.get_text_features(text_input))
 
     # Calculate the cosine similarity scores
     concatenated_features = concatenated_features / concatenated_features.norm(p=2, dim=-1, keepdim=True)
@@ -91,7 +101,7 @@ def calculate_clip_temp_score(video_path, model):
     with torch.no_grad():  
         for frame in tensor_frames: # Too many frames in a video, must split before CLIP embedding, limited by the memory
             frame_input = frame.unsqueeze(0).to(device)  # Add batch dimension and move the frame to the device
-            frame_feature = model.get_image_features(frame_input)
+            frame_feature = _to_tensor(model.get_image_features(frame_input))
             concatenated_frame_features.append(frame_feature)
 
     concatenated_frame_features = torch.cat(concatenated_frame_features, dim=0)
@@ -212,12 +222,12 @@ def calculate_sd_score(video_path, text, pipe, model):
     with torch.no_grad():  
         for frame in tensor_frames: # Too many frames in a video, must split before CLIP embedding, limited by the memory
             frame_input = frame.unsqueeze(0).to(device)  # Add batch dimension and move the frame to the device
-            frame_feature = model.get_image_features(frame_input)
+            frame_feature = _to_tensor(model.get_image_features(frame_input))
             concatenated_frame_features.append(frame_feature)
 
         for i in range(SD_images.size()[0]):
             img = SD_images[i].unsqueeze(0).to(device)  # Add batch dimension and move the frame to the device
-            SDImg_feature  = model.get_image_features(img)
+            SDImg_feature  = _to_tensor(model.get_image_features(img))
             concatenated_SDImg_features.append(SDImg_feature)
     # ipdb.set_trace()
     concatenated_frame_features = torch.cat(concatenated_frame_features, dim=0)
@@ -255,7 +265,7 @@ def calculate_face_consistency_score(video_path, model):
     with torch.no_grad():  
         for frame in tensor_frames: # Too many frames in a video, must split before CLIP embedding, limited by the memory
             frame_input = frame.unsqueeze(0).to(device)  # Add batch dimension and move the frame to the device
-            frame_feature = model.get_image_features(frame_input)
+            frame_feature = _to_tensor(model.get_image_features(frame_input))
             concatenated_frame_features.append(frame_feature)
 
     concatenated_frame_features = torch.cat(concatenated_frame_features, dim=0)
