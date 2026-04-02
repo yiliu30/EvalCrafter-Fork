@@ -152,7 +152,7 @@ All configs use CogVideoX-2B with 48 Open Sora prompts. Raw values preserved fro
 
 | No. | Machine For Eval | Config | MMA Accumulator Dtype | clip_score | clip_temp | flow_score | VQA_A | VQA_T |
 |:---:|---------|--------|----------|:-:|:-:|:-:|:-:|:-:|
-| 1 | 5090 D | sdpa | FP32 | 0.2007 | 0.9970 | 5.64 | 26.89 | 59.80 |
+| 1 | 5090 D | sdpa | FP32 | 0.1995 | 0.9959 | 7.44 | 20.88 | 60.04 |
 | 2 | 5090 D | nvfp4 (cute) | FP32 | 0.1983 | 0.9966 | 6.45 | 18.45 | 54.63 |
 | 3 | 5090 D | nvfp4 triton | FP32 | 0.1993 | 0.9962 | 5.97 | 17.68 | 56.36 |
 | 4 | 5090 D | nvfp4 triton | qk_fp16, pv_fp32 | 0.1989 | 0.9962 | 6.13 | 17.81 | 54.77 |
