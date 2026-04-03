@@ -164,3 +164,42 @@ All configs use CogVideoX-2B with 48 Open Sora prompts. Raw values preserved fro
 | 10 | B200 | MXFP8 | FP32 | 0.2068 | 0.9970 | 5.42 | 26.82 | 59.93 |
 
 Note: #7 was implemented without baking in the global scale. (Fixed in #3.) 
+
+## Reference: SageAttention3 Paper Scores (Table 2, arXiv 2505.11594)
+
+Five video quality metrics from the sage3 paper (NeurIPS 2025 submission). Evaluated on Open Sora prompts. GPU not specified in paper.
+
+**Metrics**: CLIPSIM (↑), CLIP-T (↑), VQA-a (↑), VQA-t (↑), FScore (↑)
+
+### Text-to-Video Models
+
+| Model | Attention | CLIPSIM | CLIP-T | VQA-a | VQA-t | FScore |
+|-------|-----------|:-:|:-:|:-:|:-:|:-:|
+| CogVideoX (2B) | Full-Precision (16bit) | 0.1865 | 0.9968 | 70.476 | 69.875 | 4.780 |
+| CogVideoX (2B) | SageAttention2 (8bit) | 0.1880 | 0.9969 | 69.414 | 70.750 | 4.534 |
+| CogVideoX (2B) | **SageAttention3 (4bit)** | **0.1881** | **0.9969** | **69.860** | **70.364** | **4.035** |
+| HunyuanVideo | Full-Precision (16bit) | 0.1838 | 0.9993 | 68.998 | 78.891 | 1.479 |
+| HunyuanVideo | SageAttention2 (8bit) | 0.1836 | 0.9993 | 69.497 | 77.019 | 1.474 |
+| HunyuanVideo | **SageAttention3 (4bit)** | **0.1866** | **0.9993** | **70.552** | **75.440** | **1.232** |
+| Mochi | Full-Precision (16bit) | 0.1828 | 0.9990 | 61.984 | 61.000 | 1.804 |
+| Mochi | SageAttention2 (8bit) | 0.1819 | 0.9990 | 61.009 | 60.373 | 1.754 |
+| Mochi | **SageAttention3 (4bit)** | **0.1800** | **0.9993** | **61.863** | **59.429** | **1.649** |
+
+### Text-to-Image Models
+
+| Model | Attention | FID (↓) | sFID (↓) | CLIP (↑) | IR (↑) |
+|-------|-----------|:-:|:-:|:-:|:-:|
+| Flux | Full-Precision (16bit) | 162.812 | 146.980 | 31.409 | 0.91 |
+| Flux | SageAttention2 (8bit) | 163.107 | 146.213 | 31.436 | 0.90 |
+| Flux | **SageAttention3 (4bit)** | **162.121** | **142.839** | **31.450** | **0.94** |
+| Stable-Diffusion3.5 | Full-Precision (16bit) | 166.421 | 146.379 | 31.93 | 0.93 |
+| Stable-Diffusion3.5 | SageAttention2 (8bit) | 164.986 | 148.557 | 32.01 | 0.93 |
+| Stable-Diffusion3.5 | **SageAttention3 (4bit)** | **166.102** | **145.587** | **32.01** | **0.92** |
+
+### Key Takeaways from Paper
+
+- SageAttention3 (4bit) incurs **almost no end-to-end quality loss** across all tested models
+- For CogVideoX-2B: CLIPSIM and CLIP-T are nearly identical; VQA-a drops ~1%, VQA-t drops ~0.7%, FScore drops ~16%
+- The paper uses **"open-sora prompt sets"** (exact count not specified; the repo's `open_sora_prompts.txt` has 48 prompts)
+- Paper scores use the full default model resolution and generation settings
+- Source: Table 2 in `papers/sageattention/sage_v3/src/3-INT8_Train.tex`
