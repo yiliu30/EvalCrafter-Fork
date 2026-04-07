@@ -163,6 +163,9 @@ All configs use CogVideoX-2B with 48 Open Sora prompts. Raw values preserved fro
 | 9 | B200 | MXFP4 | FP32 | 0.2044 | 0.9969 | 3.92 | 22.90 | 60.11 |
 | 10 | B200 | MXFP8 | FP32 | 0.2068 | 0.9970 | 5.42 | 26.82 | 59.93 |
 | 11 | 5090 D | Dense-Sparse MXFP4 (2% QK, chunked) | FP32 | 0.1886 | 0.9968 | 1.33 | 3.68 | 17.77 |
+| 12 | 5090 D | MXFP4_S1 (refactored) | FP32 | 0.1987 | 0.9959 | 5.92 | 17.35 | 53.15 |
+| 13 | 5090 D | MXFP8_S1 (refactored) | FP32 | 0.1995 | 0.9960 | 7.28 | 21.68 | 57.55 |
+| 14 | 5090 D | Layer-Adaptive (refactored) | FP32 | 0.2000 | 0.9961 | 8.12 | 22.62 | 57.73 |
 
 Note: #7 was implemented without baking in the global scale. (Fixed in #3.)
 Note: #11 uses chunked SDPA (materializes P matrix) for dense-sparse decomposition — significantly worse than fused kernel. The single-call GEMM accuracy improves (CosSim 0.9798→0.9867), but chunked SDPA introduces additional error that compounds across 50 denoising steps.
