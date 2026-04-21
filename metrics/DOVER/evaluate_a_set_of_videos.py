@@ -3,6 +3,7 @@ import torch
 import argparse
 import os
 import pickle as pkl
+import random
 
 import decord
 import numpy as np
@@ -25,6 +26,31 @@ mean, std = (
 aesthetic_sum = 0
 technical_sum = 0
 overall_sum = 0
+
+
+def configure_determinism(seed: int = 0):
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    if hasattr(torch.backends, "cudnn"):
+        torch.backends.cudnn.benchmark = False
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.allow_tf32 = False
+    if hasattr(torch.backends, "cuda") and hasattr(torch.backends.cuda, "matmul"):
+        torch.backends.cuda.matmul.allow_tf32 = False
+    try:
+        torch.use_deterministic_algorithms(True, warn_only=True)
+    except Exception:
+        pass
+
+
+def seed_worker(worker_id: int):
+    worker_seed = (torch.initial_seed() + worker_id) % 2**32
+    np.random.seed(worker_seed)
+    random.seed(worker_seed)
 
 
 def fuse_results(results: list):
@@ -55,6 +81,8 @@ if __name__ == "__main__":
 
     dir_videos = args.dir_videos
     out_path = f'../../results/dover.csv'
+
+    configure_determinism(seed=0)
     
     with open(args.opt, "r") as f:
         opt = yaml.safe_load(f)
@@ -64,6 +92,7 @@ if __name__ == "__main__":
     evaluator.load_state_dict(
         torch.load(opt["test_load_path"], map_location=args.device, weights_only=False)
     )
+    evaluator.eval()
 
     video_paths = []
     all_results = {}
@@ -82,7 +111,12 @@ if __name__ == "__main__":
     dataset = ViewDecompositionDataset(dopt)
 
     dataloader = torch.utils.data.DataLoader(
-        dataset, batch_size=1, num_workers=opt["num_workers"], pin_memory=True,
+        dataset,
+        batch_size=1,
+        num_workers=opt["num_workers"],
+        pin_memory=True,
+        worker_init_fn=seed_worker,
+        generator=torch.Generator().manual_seed(0),
     )
 
     try:
@@ -140,4 +174,3 @@ if __name__ == "__main__":
             w.write(
                 f'Avg. scores: {aesthetic_sum/len(dataloader)}, {technical_sum/len(dataloader)},{overall_sum/len(dataloader)}\n'
             )
-

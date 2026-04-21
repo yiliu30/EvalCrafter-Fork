@@ -17,6 +17,8 @@ PYTHON=/home/yiliu7/workspace/envs/crafter/bin/python3
 export CUDA_VISIBLE_DEVICES=$gpu_id
 export CUDA_HOME=/usr/local/cuda-13.0
 export PATH=$CUDA_HOME/bin:$PATH
+export CUBLAS_WORKSPACE_CONFIG=:4096:8
+export PYTHONHASHSEED=0
 
 run_name=$(basename "$dir_videos")
 results_dir="$EC_path/results"

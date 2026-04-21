@@ -290,10 +290,14 @@ class UnifiedFrameSampler:
         )
         tlength = num_frames // self.fragments_t
 
-        if tlength > self.fsize_t * self.frame_interval:
-            rnd_t = np.random.randint(
-                0, tlength - self.fsize_t * self.frame_interval, size=len(tgrids)
-            )
+        max_offset = tlength - self.fsize_t * self.frame_interval
+        if max_offset > 0:
+            if train:
+                rnd_t = np.random.randint(0, max_offset, size=len(tgrids))
+            else:
+                # Use centered offsets during evaluation so repeated runs sample
+                # the same frame windows from each temporal fragment.
+                rnd_t = np.full(len(tgrids), max_offset // 2, dtype=np.int32)
         else:
             rnd_t = np.zeros(len(tgrids), dtype=np.int32)
 
@@ -303,9 +307,11 @@ class UnifiedFrameSampler:
             + tgrids[:, None]
         )
 
-        drop = random.sample(
-            list(range(self.fragments_t)), int(self.fragments_t * self.drop_rate)
-        )
+        ndrop = int(self.fragments_t * self.drop_rate)
+        if train and ndrop > 0:
+            drop = set(random.sample(list(range(self.fragments_t)), ndrop))
+        else:
+            drop = set(range(self.fragments_t - ndrop, self.fragments_t))
         dropped_ranges_t = []
         for i, rt in enumerate(ranges_t):
             if i not in drop:
@@ -316,7 +322,7 @@ class UnifiedFrameSampler:
         frame_inds = []
 
         for i in range(self.num_clips):
-            frame_inds += [self.get_frame_indices(total_frames)]
+            frame_inds += [self.get_frame_indices(total_frames, train=train)]
 
         frame_inds = np.concatenate(frame_inds)
         frame_inds = np.mod(frame_inds + start_index, total_frames)
