@@ -321,7 +321,7 @@ if __name__ == '__main__':
         
     elif metric == 'motion_ac_score':
         model = torch.nn.DataParallel(RAFT(args))
-        model.load_state_dict(torch.load(args.model))
+        model.load_state_dict(torch.load(args.model, weights_only=False))
 
         model = model.module
         model.to(device)
@@ -330,7 +330,7 @@ if __name__ == '__main__':
 
     elif metric == 'flow_score':
         model = torch.nn.DataParallel(RAFT(args))
-        model.load_state_dict(torch.load(args.model))
+        model.load_state_dict(torch.load(args.model, weights_only=False))
 
         model = model.module
         model.to(device)
@@ -339,7 +339,7 @@ if __name__ == '__main__':
     
     elif metric == 'warping_error':
         model = torch.nn.DataParallel(RAFT(args))
-        model.load_state_dict(torch.load(args.model))
+        model.load_state_dict(torch.load(args.model, weights_only=False))
 
         model = model.module
         model.to(device)

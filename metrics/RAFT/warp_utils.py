@@ -7,7 +7,10 @@ from PIL import Image
 import torch
 from torch.utils.data.sampler import Sampler
 from torch.utils.data import DataLoader
-from networks.resample2d_package.resample2d import Resample2d
+try:
+    from networks.resample2d_package.resample2d import Resample2d
+except ImportError:
+    Resample2d = None
 
 ### custom lib
 # from networks.resample2d_package.modules.resample2d import Resample2d

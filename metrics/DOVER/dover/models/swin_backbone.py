@@ -865,7 +865,7 @@ class SwinTransformer3D(nn.Module):
             logger (logging.Logger): The logger used to print
                 debugging infomation.
         """
-        checkpoint = torch.load(self.pretrained, map_location="cpu")
+        checkpoint = torch.load(self.pretrained, map_location="cpu", weights_only=False)
         state_dict = checkpoint["model"]
 
         # delete relative_position_index since we always re-init it
@@ -933,7 +933,7 @@ class SwinTransformer3D(nn.Module):
         from collections import OrderedDict
 
         model_state_dict = self.state_dict()
-        state_dict = torch.load(load_path)["state_dict"]
+        state_dict = torch.load(load_path, weights_only=False)["state_dict"]
 
         clean_dict = OrderedDict()
         for key, value in state_dict.items():
